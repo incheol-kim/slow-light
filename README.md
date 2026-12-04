@@ -53,7 +53,7 @@ Then open http://localhost:5173/.
 | Drag the bar on the pause screen | Jump |
 
 Page options: `#t=74.9` a still frame of that second; `?w=1920&h=1080` a fixed canvas size; `?hud=1` frames
-per second and the GPU; `?specimen=0` … `6` sheets of the letters (`&build=hair|line|stems|bars|discs|blocks|solid|rings`).
+per second and the GPU; `?thumb=1` the thumbnail for the video (`src/film/thumbnail.js`); `?specimen=0` … `6` sheets of the letters (`&build=hair|line|stems|bars|discs|blocks|solid|rings`).
 
 ## Tests and tools
 
@@ -65,6 +65,7 @@ node tools/export_video.mjs --workers=4    # the video: local-only/video/SlowLig
                                            # (--chunks=<folder> keeps its 95 GiB of chunks on another drive,
                                            #  --name=<name> makes another render beside an earlier one)
 node tools/export_video.mjs --verify=local-only/video/SlowLight_4K.mov
+node tools/thumbnail.mjs                   # the thumbnail, in local-only/video/thumbnail/
 ```
 
 `tools/export_video.mjs` (the earlier pieces' export, adapted) renders the 4K and 1080p 60 fps video in
@@ -103,6 +104,9 @@ src/type/set.js         a line of text set in them
 src/film/film.js        the film: everything that is drawn at a time t (a pure function)
 src/film/pieces.js      pieces and their poses: place, direction, length, curvature, thickness; mixing two poses
 src/film/phrase.js      a phrase of the lyrics as pieces with their four lives
+src/film/caption.js     text that is not sung, laid as pieces (the end card's lines, a thumbnail's title)
+src/film/thumbnail.js   the thumbnail for the video: a moment of the film with the title over it in the
+                        piece's own letters (not part of the film; tools/thumbnail.mjs renders it)
 src/film/endcard.js     the end card, after the audio's end: the title drawn as "arriving" was (pieces in
                         the colours of "day", still on their way, trailing hair lines), the credit lines as
                         "almost" was (hair lines), no glow
@@ -118,7 +122,8 @@ assets/                 the song as an mp3 (the page plays it where the WAV is n
                         page's pause screen
 resources/              the song as it was recorded (a WAV: the video's audio, and the page's where it is
                         there) and its lyrics as text; in the author's own copy only (see below)
-tools/                  stills, the playback check, the analysis, the video export, the mp3's tags
+tools/                  stills, the playback check, the analysis, the video export, the thumbnail, the
+                        mp3's tags
                         (tag_mp3.mjs: what a player shows of assets/slow-light.mp3)
 local-only/             never in the repository: the tools' scratch (temp/) and the exported videos (video/)
 ```
@@ -126,7 +131,7 @@ local-only/             never in the repository: the tools' scratch (temp/) and 
 ## The public repository
 
 The public repository (`slow-light`) is a copy of the author's own without `resources/` (the WAV and the
-lyrics' text), his working notes and a few tools of his own. Everything the page needs is in it: the page
+lyrics' text), his working notes and the tools that make the copy. Everything the page needs is in it: the page
 plays `assets/slow-light.mp3`. The video export copies the WAV's samples into the video, so it runs only
 with a WAV at `resources/Slow Light.wav`; the analysis tools need it too.
 

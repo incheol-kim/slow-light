@@ -9,9 +9,9 @@
 // (film.js). How all this looks is card.js CARD_LOOK. Pure.
 import { DUR } from '../music.js';
 import { CARD_TEXT, CARD_INK, CARD_LEN, CARD_LOOK } from '../card.js';
-import { hash11, smooth } from '../ease.js';
-import { layRow } from './kit.js';
-import { layPhrase, homeXY } from './phrase.js';
+import { smooth } from '../ease.js';
+import { homeXY } from './phrase.js';
+import { wordsOf, inkOf, layCaption } from './caption.js';
 import { letterPose, scaledAbout, drawPose } from './pieces.js';
 import { stagePlane } from './world.js';
 import { C, hex } from './palette.js';
@@ -27,58 +27,25 @@ const PLANE = stagePlane(DUR);
 // 0.15 high)
 const HAIR = 0.012;
 
-// a line of text as words that are never sung
-const wordsOf = (text) => text.split(' ').map((w) => ({ w, t0: 0, t1: 0, times: new Array(w.length).fill(0) }));
-
-// where the ink of a row of words lies about the row's own start and baseline (stage units)
-function inkOf(words, h, track) {
-  const b = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
-  for (const it of layRow(words, { h, cx: 0, track, align: 'l' })) {
-    for (const st of it.set.strokes) {
-      b.x0 = Math.min(b.x0, it.x + st.x0 * h);
-      b.x1 = Math.max(b.x1, it.x + st.x1 * h);
-      b.y0 = Math.min(b.y0, st.y0 * h);
-      b.y1 = Math.max(b.y1, st.y1 * h);
-    }
-  }
-  return b;
-}
-
 // A look (card.js CARD_LOOK) laid out -> { look, title: [piece], lines: [piece] }. Each line is centred
-// left to right by its own ink, and the lines together, as one block of ink, top to bottom. The credit
-// lines hang from the title's baseline: the first a gap under it (to the top of its ink), the others a
-// leading apart.
+// left to right by its own ink (caption.js), and the lines together, as one block of ink, top to bottom.
+// The credit lines hang from the title's baseline: the first a gap under it (to the top of its ink), the
+// others a leading apart.
 function layOut(look) {
   const T = look.title;
   const L = look.line;
-  const rows = [{ words: wordsOf(CARD_TEXT.title), h: T.h, track: T.tracking }, ...CARD_TEXT.lines.map((text) => ({ words: wordsOf(text), h: L.h, track: L.tracking }))];
+  const rows = [{ text: CARD_TEXT.title, h: T.h, track: T.tracking, pal: T.pal.map(colour) }, ...CARD_TEXT.lines.map((text) => ({ text, h: L.h, track: L.tracking, pal: L.pal.map(colour) }))];
   rows.forEach((row, k) => {
-    row.ink = inkOf(row.words, row.h, row.track);
+    row.ink = inkOf(wordsOf(row.text), row.h, row.track);
     row.y = k === 0 ? 0 : k === 1 ? -(look.gap + row.ink.y1) : rows[1].y - (k - 1) * look.leading;
   });
   const last = rows[rows.length - 1];
   const lift = -(rows[0].ink.y1 + last.y + last.ink.y0) / 2;
-  const phrase = layPhrase(
-    PLANE,
-    rows.map((row) => ({ words: row.words, h: row.h, y: row.y + lift, cx: -(row.ink.x0 + row.ink.x1) / 2, track: row.track, align: 'l' })),
-    [INK],
-  );
-  // each piece's luck and colour by its own number on the card, so that a look is the same whatever
-  // else the film has made pieces of: the colours in turn, never the one of the piece before
-  let c = 0;
-  let row = -1;
-  phrase.pieces.forEach((p, k) => {
-    for (let j = 1; j <= 4; j++) p[`r${j}`] = hash11(k * 7 + j + 0.5);
-    const pal = p.row === 0 ? T.pal : L.pal;
-    if (p.row !== row) c = 0;
-    row = p.row;
-    c = (c + 1 + Math.floor(hash11(k * 3 + 1.5) * (pal.length - 1))) % pal.length;
-    p.col = colour(pal[c]);
-  });
+  const pieces = layCaption(PLANE, rows.map((row) => ({ ...row, y: row.y + lift })));
   // the title's rays: every piece comes in along the line from a point over (or under) the title's
   // middle through its own place, from the far side
   const from = [0, lift + T.from * T.h];
-  const title = phrase.pieces.filter((p) => p.row === 0);
+  const title = pieces.filter((p) => p.row === 0);
   for (const p of title) {
     const home = homeXY(p, PLANE);
     const dx = home[0] - from[0];
@@ -87,7 +54,7 @@ function layOut(look) {
     const out = (T.reach[0] + (T.reach[1] - T.reach[0]) * p.r1) * T.h * PLANE.s;
     p.ray = { dir: [0, 1, 2].map((i) => (PLANE.x[i] * dx + PLANE.y[i] * dy) / d), out, ang: Math.atan2(dy, dx) };
   }
-  return { look, title, lines: phrase.pieces.filter((p) => p.row > 0) };
+  return { look, title, lines: pieces.filter((p) => p.row > 0) };
 }
 
 const LAID = layOut(CARD_LOOK);

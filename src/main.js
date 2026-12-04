@@ -11,6 +11,8 @@
 //   #t=<s>        still frame at that time, with no pause screen; playing or seeking goes on from there
 //   ?w=&h=        fixed canvas size in pixels (the stage is then that size, not 16:9)
 //   ?hud=1        frames per second, the GPU's name, the place in the song
+//   ?thumb=1      the thumbnail for the video instead of the film (src/film/thumbnail.js; use it with
+//                 #t=0, as tools/thumbnail.mjs does)
 //   ?specimen=<n> a sheet of the piece's letters instead of the film (src/film/specimen.js), with
 //                 &weight= &build= &style=flat|round &tracking= &mono=1 &bloom= &veil= &gain= &blend=
 // window.renderFrame(t) draws time t and resolves when the GPU has finished; then FR_READY is true.
@@ -28,6 +30,7 @@ import { SEEK, END_GAP, seekTarget, seekRun, noteStep, seekText, inAudio } from 
 import { createUI } from './ui.js';
 import { clampT, frameState, cutTimes, MARKS, MARK_STARTS, markAt, FIELDS } from './film/film.js';
 import { specimenState } from './film/specimen.js';
+import { thumbnailState } from './film/thumbnail.js';
 import { FPS, subFrameTimes, jittersFor, averagingBytes } from './subframes.js';
 import { fitStage, lostNotice } from './stage.js';
 import { assetUrl } from './base.js';
@@ -50,6 +53,7 @@ const opts = {
   w: intParam('w'),
   h: intParam('h'),
   hud: q.get('hud') === '1',
+  thumb: q.get('thumb') === '1',
   specimen: q.has('specimen')
     ? { sheet: Number(q.get('specimen')) || 0, weight: numParam('weight'), style: q.get('style') || undefined, tracking: numParam('tracking'), mono: q.get('mono') === '1', bloom: numParam('bloom'), veil: numParam('veil'), gain: numParam('gain'), blend: q.get('blend') || undefined, build: q.get('build') || undefined }
     : null,
@@ -224,7 +228,7 @@ async function start() {
   const clock = createClock(DUR, CARD_LEN);
 
   // the frame at a time: the film's, or a sheet of the letters
-  const stateAt = opts.specimen ? (t) => specimenState(t, aspect, opts.specimen) : (t) => frameState(t, aspect);
+  const stateAt = opts.specimen ? (t) => specimenState(t, aspect, opts.specimen) : opts.thumb ? () => thumbnailState(aspect) : (t) => frameState(t, aspect);
 
   // ---- sub-frames (renderFrame's { sub, shutter, jitter }): never across the cuts. PLAIN, one at the
   // frame's own time, is how the page draws everything else

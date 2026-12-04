@@ -44,7 +44,9 @@ const FAR_GAIN = [[0, 1], [84, 1], [90, 1.5], [104, 1.5], [110, 1], [190, 1], [2
 
 const BLACK = { top: [0, 0, 0], mid: [0, 0, 0], bot: [0, 0, 0], horizon: [0, 1, 1], roll: 0, glow: [0, 0, 1, 1], glowColor: [0, 0, 0, 2] };
 
-export function frameState(tIn, aspect = 16 / 9) {
+// extra(L, cam, t), if given, draws more into the frame's layers over the film's own strokes (a
+// thumbnail's title: thumbnail.js); the film and the video are drawn without it
+export function frameState(tIn, aspect = 16 / 9, extra = null) {
   const t = clampT(tIn);
   const card = cardAt(t, DUR);
   // the end card is no part of the world: it is seen by the journey's camera, whatever the camera was
@@ -57,6 +59,7 @@ export function frameState(tIn, aspect = 16 / 9) {
     const ctx = { cam, eye: cam.eye, aspect };
     for (const s of SCENES) if (t >= s.from && t < s.to) s.draw(L, t, ctx);
     drawFarPieces(L.far, PIECES, t, journeyAt(t), keyed(FAR_GAIN, t), flashes(t));
+    if (extra) extra(L, cam, t);
   } else {
     // the end card: nothing but its lines, in the piece's letters, on black
     drawEndCard(L.type, card.a, t - DUR, aspect);
