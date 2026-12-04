@@ -1,10 +1,13 @@
 // Checks the page as a viewer uses it (headless Edge, the sound muted): the pause screen, play by a
 // click, the steps by line and by 5 s, pause, and the end card after the audio's end.
 //
-//   node tools/check_play.mjs [--shots=<folder under local-only/temp>]
+//   node tools/check_play.mjs [--url=<address>] [--shots=<folder under local-only/temp>]
 //
 // Prints PASS or FAIL for every check and ends with PASS or FAIL (exit 0 or 1). --shots saves
 // screenshots of the whole page (the picture with the controls over it) there.
+// Without --url it starts the dev server and checks the page there. With --url it checks the page at
+// that address as it is: a built site (the one on GitHub Pages, or a build served from a folder), which
+// plays the mp3 whatever lies in this folder.
 import fs from 'node:fs';
 import path from 'node:path';
 import { arg, startServer, openBrowser, PORT, sleep } from './browser.mjs';
@@ -24,10 +27,11 @@ const check = (ok, line) => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${line}`);
 };
 
-const server = await startServer(PORT);
+const SITE = arg('url');
+const server = SITE ? null : await startServer(PORT);
 let B = null;
 try {
-  B = await openBrowser(`http://localhost:${PORT}/`, { w: W, h: H, extraArgs: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
+  B = await openBrowser(SITE || `http://localhost:${PORT}/`, { w: W, h: H, extraArgs: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
   const page = () =>
     B.ev(`(() => {
       const a = document.getElementById('audio');
@@ -59,9 +63,9 @@ try {
   check(p.label === `0:00 / ${END}`, `the time: ${p.label}`);
   check(Math.abs(p.duration - DUR) < 0.2, `the audio's length: ${p.duration} s`);
   // the recording itself where this copy of the repository has it, else the mp3
-  const hasWav = fs.existsSync(path.join(ROOT, WAV_PATH));
+  const hasWav = !SITE && fs.existsSync(path.join(ROOT, WAV_PATH));
   const sound = (await B.ev('window.FR_INFO()')).audio;
-  check(sound === (hasWav ? path.basename(WAV_PATH) : 'slow-light.mp3'), `the sound file: ${sound} (${hasWav ? 'the WAV is here' : 'no WAV here'})`);
+  check(sound === (hasWav ? path.basename(WAV_PATH) : 'slow-light.mp3'), `the sound file: ${sound} (${SITE ? 'a built site' : hasWav ? 'the WAV is here' : 'no WAV here'})`);
   check(p.canvas[0] / p.canvas[1] > 1.77 && p.canvas[0] / p.canvas[1] < 1.78, `the canvas: ${p.canvas.join('x')}`);
   await shot('first');
 
@@ -110,7 +114,7 @@ try {
   if (B && B.logs.length) console.log('page messages:\n  ' + B.logs.join('\n  '));
 } finally {
   if (B) await B.close();
-  await server.close();
+  if (server) await server.close();
 }
 const ok = results.length > 0 && results.every(Boolean);
 console.log(ok ? 'PASS' : 'FAIL');

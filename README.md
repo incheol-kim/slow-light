@@ -3,6 +3,9 @@
 A visual piece for *Slow Light*, a song by **Incheol Kim**: a vocal jazz cover, made with Suno, of his own
 piano improvisation *Through the Wheat*.
 
+**Watch it in the browser: https://incheol-kim.github.io/slow-light/** (click or press Space to play; it
+needs a browser with WebGL2, and is drawn live, so a recent computer or phone).
+
 **Status: the piece as its 4K video was exported from it on 2026-12-04.**
 
 The words of the song are never set as type. Every letter is taken apart into its lines and curves, and
@@ -135,6 +138,10 @@ lyrics' text), his working notes and the tools that make the copy. Everything th
 plays `assets/slow-light.mp3`. The video export copies the WAV's samples into the video, so it runs only
 with a WAV at `resources/Slow Light.wav`; the analysis tools need it too.
 
+The page at https://incheol-kim.github.io/slow-light/ is that repository's site: on every push to its
+`main` a workflow (`.github/workflows/pages.yml`) builds the page under the repository's name
+(`npx vite build --base=/slow-light/`) and GitHub Pages publishes it.
+
 ## 한국어 요약
 
 김인철(Incheol Kim)의 노래 「Slow Light」에 맞춘 비주얼 아트입니다. 가사를 글꼴로 적지 않고,
@@ -151,6 +158,8 @@ with a WAV at `resources/Slow Light.wav`; the analysis tools need it too.
   "almost"처럼 가는 선 글자로 그리고, 글자 둘레의 빛 번짐은 없습니다(여섯 시안 가운데 작가가 고른 것).
 - 화면에 나오는 글자는 가사와 엔드 카드 모두 이 작품을 위해 선, 호, 점으로 직접 만든 알파벳(`src/type/font.js`)이고,
   글꼴 파일은 쓰지 않았습니다. 웹 페이지의 일시정지 화면 글씨에만 Cormorant Garamond(SIL OFL 1.1)를 쓰며, 이 글씨는 영상에 들어가지 않습니다.
+- 웹에서 바로 보기: https://incheol-kim.github.io/slow-light/ (클릭이나 스페이스로 재생. 브라우저가 실시간으로
+  그리므로 WebGL2가 되는 최근 컴퓨터나 휴대폰이 필요합니다.)
 - 실행: `npm install`, `npm run dev` 후 http://localhost:5173/
 - 조작: 클릭이나 스페이스로 재생/일시정지, ←/→로 5초 이동, `,`/`.`로 앞뒤 가사 줄로 이동.
 - 영상 추출: `node tools/export_video.mjs --workers=4` → `local-only/video/SlowLight_4K.mov`, `_1080p.mov`
