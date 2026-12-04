@@ -6,7 +6,10 @@ piano improvisation *Through the Wheat*.
 **Watch it in the browser: https://incheol-kim.github.io/slow-light/** (click or press Space to play; it
 needs a browser with WebGL2, and is drawn live, so a recent computer or phone).
 
-**Status: the piece as its 4K video was exported from it on 2026-12-04.**
+**Watch the video on YouTube: https://www.youtube.com/watch?v=uP0u3hDcgF8** (*Slow Light (jazz vocal
+cover)*, on the channel Incheol Kim - AI Lab).
+
+**Status: the piece as its 4K video was exported from it on 2026-12-04; the video is on YouTube.**
 
 The words of the song are never set as type. Every letter is taken apart into its lines and curves, and
 each of those is a piece of its own: a bar, a band, a disc, an arc, a hair line of light. The pieces drift
@@ -158,6 +161,7 @@ The page at https://incheol-kim.github.io/slow-light/ is that repository's site:
   "almost"처럼 가는 선 글자로 그리고, 글자 둘레의 빛 번짐은 없습니다(여섯 시안 가운데 작가가 고른 것).
 - 화면에 나오는 글자는 가사와 엔드 카드 모두 이 작품을 위해 선, 호, 점으로 직접 만든 알파벳(`src/type/font.js`)이고,
   글꼴 파일은 쓰지 않았습니다. 웹 페이지의 일시정지 화면 글씨에만 Cormorant Garamond(SIL OFL 1.1)를 쓰며, 이 글씨는 영상에 들어가지 않습니다.
+- 유튜브 영상: https://www.youtube.com/watch?v=uP0u3hDcgF8 (「Slow Light (jazz vocal cover)」, 채널 Incheol Kim - AI Lab)
 - 웹에서 바로 보기: https://incheol-kim.github.io/slow-light/ (클릭이나 스페이스로 재생. 브라우저가 실시간으로
   그리므로 WebGL2가 되는 최근 컴퓨터나 휴대폰이 필요합니다.)
 - 실행: `npm install`, `npm run dev` 후 http://localhost:5173/
