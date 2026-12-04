@@ -1,7 +1,7 @@
 # Slow Light
 
-A visual piece for *Slow Light*, a song by **Incheol Kim** (a vocal jazz cover of his piano improvisation
-*Through the Wheat*, made with Suno).
+A visual piece for *Slow Light*, a song by **Incheol Kim**: a vocal jazz cover, made with Suno, of his own
+piano improvisation *Through the Wheat*.
 
 **Status: the piece as its 4K video was exported from it on 2026-12-04.**
 
@@ -156,8 +156,8 @@ with a WAV at `resources/Slow Light.wav`; the analysis tools need it too.
 
 ## Credits
 
-Music: Incheol Kim, *Slow Light* (vocals and band generated with Suno from his piano improvisation
-*Through the Wheat*).
+Music: Incheol Kim. *Slow Light* is a cover of his own piano improvisation *Through the Wheat*; the voice
+and the band of the cover were generated with Suno.
 
 Visuals: Directed by Incheol Kim, coded with Claude Code.
 
