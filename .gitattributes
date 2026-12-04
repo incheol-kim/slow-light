@@ -1,0 +1,15 @@
+# Text files are stored with LF line endings whatever the editor or tool wrote,
+# so a commit never shows a whole file as changed because of line endings.
+* text=auto eol=lf
+
+# The performance's files are kept byte for byte.
+resources/** -text
+
+# Binary material.
+*.png binary
+*.jpg binary
+*.wav binary
+*.mp3 binary
+*.mid binary
+*.ttf binary
+*.pdf binary

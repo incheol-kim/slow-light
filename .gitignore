@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+.venv/
+__pycache__/
+
+# Everything that is not published lives under local-only/: the exported videos (video/) and the
+# tools' scratch (temp/: stills, the separated stems, the export's chunks, headless Edge's profiles),
+# which may be deleted at any time.
+local-only/
+
+# editor backups
+*~
+.*.un~
+
+# resources/ holds the song as it was recorded (a WAV) and its lyrics as text; nothing else that lies
+# in that folder is kept in the repository.
+resources/*
+!resources/Slow Light.wav
+!resources/Slow Light - lyrics.txt

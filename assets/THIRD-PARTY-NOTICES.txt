@@ -1,0 +1,13 @@
+Slow Light: third-party material in this site
+
+Every picture of the piece is drawn by its own code. The letters, in the film and on its end card, are
+the piece's own alphabet (src/type/font.js): lines, arcs and dots written for it, not a typeface from
+elsewhere. No image, no photograph and no library is bundled with the page, and the picture (and so a
+video made of it) holds nothing drawn with a font.
+
+----------------------------------------------------------------------
+Cormorant Garamond Italic (the page's own text over the picture: the pause screen and the loading
+notice; not in the picture), a font of the Cormorant Project Authors
+----------------------------------------------------------------------
+
+SIL Open Font License, Version 1.1: fonts/cormorant-garamond/OFL.txt

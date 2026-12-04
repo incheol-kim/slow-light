@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slow Light</title>
+  <meta name="description" content="Slow Light, a song by Incheol Kim, set in moving letters: every word is drawn in strokes of light as it is sung.">
+  <meta property="og:title" content="Slow Light">
+  <meta property="og:description" content="Slow Light, a song by Incheol Kim, set in moving letters: every word is drawn in strokes of light as it is sung.">
+  <meta property="og:type" content="website">
+  <!-- no icon: an empty one, so the browser does not ask the site for /favicon.ico (a failed request) -->
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #ddd; font-family: sans-serif; }
+    #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+    #view { aspect-ratio: 16 / 9; width: min(100vw, 100vh * 16 / 9); background: #020308; display: block; }
+    #notice { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      background: #000; color: #fff; font-size: 1.3rem; text-align: center; padding: 2rem; z-index: 10; }
+    /* The loading notice (src/main.js showStatus) in the page's own face (src/card.js PAGE_FONT) and the
+       end card's ivory (--ink, set by main.js from card.js CARD_INK). Declared here so that it is there
+       before anything is loaded, under a name of its own. swap: the fallback face shows until the font
+       arrives. This face is for the page's HTML only: nothing in the canvas is drawn with a font. */
+    @font-face { font-family: "Card notice"; src: url("/fonts/cormorant-garamond/CormorantGaramond-Italic-wght.ttf") format("truetype"); font-style: italic; font-weight: 300 700; font-display: swap; }
+    #notice.status { font: italic 500 clamp(20px, calc(1.4vw + 10px), 34px)/1.6 "Card notice", Georgia, serif;
+      letter-spacing: 0.06em; color: rgb(var(--ink)); }
+    #notice.status .line { display: block; }
+    #notice.status .quiet { font-size: 0.72em; opacity: 0.6; }
+    /* The playback controls (src/ui.js): HTML over the canvas, never in its pixels. The pause screen of
+       the owner's earlier pieces in this piece's colours: the end card's ivory (--ink) and a night blue
+       (--dark); the centre line in the page's own face (--title-font), the hint and the time in a
+       monospace. #controls lies over the canvas (main.js layout); --u is its height over 1080 px. */
+    body.playing { cursor: none; }
+    #controls { position: absolute; overflow: hidden; --u: 1; --dark: 4 5 12; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+    #over { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
+      background: rgb(var(--dark) / 0.5); transition: opacity .6s; }
+    #over.hide { opacity: 0; pointer-events: none; }
+    #msg { font: italic 500 max(22px, calc(44px * var(--u)))/1.6 var(--title-font), Georgia, serif; letter-spacing: 0.06em; color: rgb(var(--ink)); text-align: center; }
+    #ctl { position: absolute; left: 0; right: 0; bottom: 0; padding: max(28px, calc(70px * var(--u))) max(16px, calc(46px * var(--u))) max(8px, calc(26px * var(--u)));
+      display: none; background: linear-gradient(to top, rgb(var(--dark) / 0.9), rgb(var(--dark) / 0.65) 55%, rgb(var(--dark) / 0)); }
+    #over.ready #ctl { display: block; }
+    #hint { text-align: center; font: max(11px, calc(15px * var(--u))) / 1.5 ui-monospace, Consolas, monospace; color: rgb(var(--ink) / 0.8); letter-spacing: 0.06em; }
+    #bar { display: flex; align-items: center; gap: 14px; height: max(34px, calc(48px * var(--u))); cursor: pointer; touch-action: none; }
+    #track { position: relative; flex: 1; height: 3px; border-radius: 2px; background: rgb(var(--ink) / 0.2); }
+    #fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 2px; background: rgb(var(--ink) / 0.75); }
+    #knob { position: absolute; top: 50%; left: 0; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%;
+      background: rgb(var(--ink)); box-shadow: 0 0 8px rgb(var(--ink) / 0.6); }
+    #time { min-width: 7.5em; text-align: right; font: max(11px, calc(14px * var(--u))) ui-monospace, Consolas, monospace; color: rgb(var(--ink) / 0.75); letter-spacing: 0.06em; }
+    #seekfx { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: 0; transition: opacity .45s;
+      font: 600 max(18px, calc(34px * var(--u))) ui-monospace, Consolas, monospace; letter-spacing: 0.1em; color: rgb(var(--ink));
+      padding: 0.35em 0.8em; border-radius: 2em; background: rgb(var(--dark) / 0.6); text-shadow: 0 0 calc(10px * var(--u)) rgb(var(--ink) / 0.5); }
+    #seekfx.L { left: 12%; } #seekfx.R { right: 12%; } #seekfx.on { opacity: 0.9; transition: none; }
+  </style>
+</head>
+<body>
+  <div id="notice"></div>
+  <div id="stage">
+    <canvas id="view" width="1920" height="1080"></canvas>
+    <div id="controls" lang="en">
+      <div id="seekfx"></div>
+      <div id="over"><div id="msg"></div>
+        <div id="ctl">
+          <div id="hint">Tap or Space: play / pause · Double-tap left / right or ← / →: 5 s · , / . : line · Drag the bar: jump</div>
+          <div id="bar"><div id="track"><div id="fill"></div><div id="knob"></div></div><div id="time"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- the mp3 every copy has; where the recording itself (a WAV) lies beside the page on the dev server,
+       the page plays that instead (src/audio.js) -->
+  <audio id="audio" src="/slow-light.mp3" preload="auto"></audio>
+  <script>
+    if (location.protocol === 'file:') {
+      var n = document.getElementById('notice');
+      n.textContent = 'Run npm run dev in a terminal and open http://localhost:5173';
+      n.style.display = 'flex';
+    }
+  </script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
